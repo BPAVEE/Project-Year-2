@@ -1,0 +1,148 @@
+<script setup>
+import { ref, onMounted } from "vue";
+import Header from "./Header.vue";
+import { getDataById } from "../libs/api";
+import { useRoute } from "vue-router";
+
+const {
+  params: { username, petId },
+} = useRoute();
+
+const props = defineProps({
+  user: Object,
+});
+
+const pet = ref({});
+const emit = defineEmits(["deletePet"]);
+const fetchPets = async () => {
+  try {
+    pet.value = await getDataById("pets", petId);
+  } catch (error) {
+    console.error("Error fetching pets:", error);
+  }
+};
+
+onMounted(() => {
+  fetchPets();
+});
+</script>
+
+<template>
+  <div>
+    <Header :username="username" />
+    <div class="min-h-screen bg-pink-100 flex flex-col items-center py-10">
+      <div
+        ref="container"
+        class="w-full max-w-3xl bg-white shadow-lg rounded-xl p-6"
+      >
+        <h1 class="text-5xl font-extrabold text-center text-gray-800 mb-8">
+          Pet Details
+        </h1>
+        <img
+          :src="`/animal/${pet.species}/${pet.breed}.jpg`"
+          alt="pet-img"
+          class="w-500 h-fit object-cover rounded-lg border"
+        />
+        <div class="w-full max-w-3xl mt-6 space-y-6">
+          <div class="mt-8 space-y-6 bg-gray-50 p-6 rounded-lg shadow-sm">
+            <h3 class="text-3xl font-semibold text-pink-600 mb-4"></h3>
+            <div class="grid grid-cols-2 gap-6">
+              <div class="font-semibold text-pink-600">Name:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.name }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Species:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.species }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Age:</div>
+              <div class="text-gray-900 text-lg font-medium">{{ pet.age }}</div>
+
+              <div class="font-semibold text-pink-600">Gender:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.gender }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Breed:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.breed }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Status:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.status?.isAdopted ? "adopted" : "available" }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Behavior:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.behavior }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Training:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.training }}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 space-y-6 bg-gray-50 p-6 rounded-lg shadow-sm">
+            <h3 class="text-3xl font-semibold text-pink-600 mb-4">History</h3>
+            <div class="grid grid-cols-2 gap-6">
+              <div class="font-semibold text-pink-600">Health History:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.history?.health }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Neutering:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.history?.neutering }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Vaccination Status:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.history?.vaccination }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Surgical History:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.history?.surgical }}
+              </div>
+
+              <div class="font-semibold text-pink-600">Special Care:</div>
+              <div class="text-gray-900 text-lg font-medium">
+                {{ pet.history?.specialCare }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          v-if="pet.status?.ownedBy === user.id && !pet.status.isAdopted"
+          class="flex justify-between items-center pt-7"
+        >
+          <RouterLink
+            :to="{
+              name: 'EditPet',
+              params: { username: username, petId: petId },
+            }"
+          >
+            <button
+              class="bg-blue-500 text-white px-4 py-2 rounded-md shadow hover:bg-blue-600"
+            >
+              Edit
+            </button></RouterLink
+          >
+          <button
+            @click="$emit('deletePet', petId)"
+            class="bg-red-500 text-white px-4 py-2 rounded-md shadow hover:bg-red-800"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped></style>
